@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Activities Portal</title>
+<style>
+/* ===== General ===== */
+*{ box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; transition:0.2s; }
+body{
+    margin:0; padding:50px;
+    background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color:white;
+    min-height:100vh;
+    text-align:center;
+}
+h1{ font-size:50px; text-shadow: 2px 2px 6px rgba(0,0,0,0.6); margin-bottom:40px; }
+button{
+    padding:15px 35px;
+    border:none; border-radius:25px;
+    font-size:20px; color:white; cursor:pointer;
+    margin:15px; font-weight:bold;
+}
+.admin-btn{ background: linear-gradient(45deg,#2196f3,#21cbf3); }
+.admin-btn:hover{ transform:scale(1.05); }
+.student-btn{ background: linear-gradient(45deg,#4caf50,#8bc34a); }
+.student-btn:hover{ transform:scale(1.05); }
+</style>
+</head>
+<body>
+
+<h1>Welcome to Student Activities Portal</h1>
+<button class="admin-btn" onclick="adminLogin()">Admin Login</button>
+<button class="student-btn" onclick="studentLogin()">Student Login</button>
+
+<script>
+function adminLogin(){
+    let username = prompt("Enter Admin Username:");
+    let password = prompt("Enter Admin Password:");
+
+    // Simple validation: username=admin, password=admin123
+    if(username === "admin" && password === "admin123"){
+        alert("Admin login successful!");
+        window.location.href = "admin.html";
+    } else {
+        alert("Invalid admin credentials!");
+    }
+}
+
+function studentLogin(){
+    let username = prompt("Enter Student Username:");
+    let password = prompt("Enter Student Password:");
+
+    // Simple validation: username=student, password=student123
+    if(username === "student" && password === "student123"){
+        alert("Student login successful!");
+        window.location.href = "student.html";
+    } else {
+        alert("Invalid student credentials!");
+    }
+}
+</script>
+
+</body>
+</html>

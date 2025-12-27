@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<style>
+*{ box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; transition:0.2s; }
+body{
+    margin:0; padding:30px;
+    background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url('https://images.unsplash.com/photo-1521790797524-b2497295b8a2?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color:white;
+}
+h1{text-align:center; text-shadow:2px 2px 6px rgba(0,0,0,0.6);}
+.grid-container{ display:grid; grid-template-columns: repeat(3,1fr); gap:25px; margin-top:30px; }
+.grid{ background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); border-radius:20px; padding:20px; }
+.card{ background: rgba(0,0,0,0.35); padding:15px; margin-bottom:12px; border-radius:15px; font-size:14px; transition:0.2s; }
+.card:hover{ transform: scale(1.03); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+.detail b{ color:#ffcc00; }
+.add-btn{ background: linear-gradient(45deg,#4caf50,#8bc34a); margin-top:5px; border:none; border-radius:25px; padding:8px 15px; cursor:pointer; color:white; font-weight:bold; }
+.add-btn:hover{ transform: scale(1.05); filter: brightness(1.1);}
+.back-btn, .registered-btn{ display:block; margin:15px auto; padding:12px 25px; background: linear-gradient(45deg,#2196f3,#21cbf3); border:none; border-radius:25px; color:white; cursor:pointer; font-size:16px; transition:0.2s;}
+.back-btn:hover, .registered-btn:hover{ transform: scale(1.05);}
+.logout{ display:block; margin:20px auto; padding:10px 25px; background: linear-gradient(45deg,#ff9800,#ff5722); border:none; border-radius:25px; color:white; cursor:pointer; }
+.modal{
+  display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; overflow:auto;
+  background: rgba(0,0,0,0.6);
+}
+.modal-content{
+  background: rgba(255,255,255,0.95); margin:10% auto; padding:20px; border-radius:20px; width:300px; color:black; text-align:center;
+}
+.close{ color:red; float:right; font-size:28px; font-weight:bold; cursor:pointer;}
+.close:hover{ color:#000; }
+.input-field{ width:90%; padding:10px; margin:8px 0; border-radius:20px; border:none; }
+</style>
+</head>
+<body>
+
+<h1>Admin Dashboard</h1>
+<button class="back-btn" onclick="window.location.href='index.html'">← Back to Login</button>
+<button class="registered-btn" onclick="window.location.href='admin_registered_students.html'">📋 Registered Students</button>
+
+<div class="grid-container">
+    <!-- Sports Grid -->
+    <div class="grid">
+        <h2>🏅 Sports</h2>
+        <div id="sportsList"></div>
+        <button class="add-btn" onclick="openModal('Sport')">Add Sport</button>
+    </div>
+
+    <!-- Clubs Grid -->
+    <div class="grid">
+        <h2>🎭 Clubs</h2>
+        <div id="clubsList"></div>
+        <button class="add-btn" onclick="openModal('Club')">Add Club</button>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="grid">
+        <h2>📅 Events</h2>
+        <div id="eventsList"></div>
+        <button class="add-btn" onclick="openModal('Event')">Add Event</button>
+    </div>
+</div>
+
+<button class="logout" onclick="window.location.href='index.html'">Logout</button>
+
+<!-- Modal -->
+<div id="addModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2 id="modalTitle">Add New Item</h2>
+    <input class="input-field" type="text" id="modalCategory" placeholder="Category">
+    <input class="input-field" type="date" id="modalStart" placeholder="Start Date">
+    <input class="input-field" type="date" id="modalLast" placeholder="Last Date">
+    <input class="input-field" type="text" id="modalVenue" placeholder="Venue">
+    <button class="add-btn" onclick="submitModal()">Submit</button>
+  </div>
+</div>
+
+<script>
+// Pre-added activities
+const preAdded = {
+    sports:[{category:"Basketball", lastDate:"2025-02-20", venue:"Gym Hall", startDate:"2025-02-25"}],
+    clubs:[{category:"Drama Club", lastDate:"2025-03-01", venue:"Seminar Hall", startDate:"2025-03-05"}],
+    events:[{category:"Science Fair", lastDate:"2025-03-10", venue:"Auditorium", startDate:"2025-03-15"}]
+};
+
+// Example activities
+const examples = {
+    sports:[{category:"Football", lastDate:"2025-02-10", venue:"Main Playground", startDate:"2025-02-15"}],
+    clubs:[{category:"Robotics Club", lastDate:"2025-02-12", venue:"Seminar Hall", startDate:"2025-02-18"}],
+    events:[{category:"Annual Fest", lastDate:"2025-03-01", venue:"Auditorium", startDate:"2025-03-05"}]
+};
+
+// Initialize localStorage
+["sports","clubs","events"].forEach(cat=>{
+    let stored = JSON.parse(localStorage.getItem(cat)) || [];
+    preAdded[cat].forEach(item=>{
+        let exists = stored.some(s=>s.category===item.category && s.venue===item.venue);
+        if(!exists) stored.push(item);
+    });
+    localStorage.setItem(cat, JSON.stringify(stored));
+});
+
+// Modal functionality
+let currentCategory = "";
+function openModal(type){
+    currentCategory = type.toLowerCase() + "s"; // sports, clubs, events
+    document.getElementById("modalTitle").innerText = "Add New " + type;
+    document.getElementById("addModal").style.display = "block";
+   
+}
+
+function closeModal(){
+    document.getElementById("addModal").style.display = "none";
+    clearModalFields();
+}
+
+function clearModalFields(){
+    document.getElementById("modalCategory").value="";
+    document.getElementById("modalStart").value="";
+    document.getElementById("modalLast").value="";
+    document.getElementById("modalVenue").value="";
+}
+
+function submitModal(){
+    let category=document.getElementById("modalCategory").value;
+    let start=document.getElementById("modalStart").value;
+    let last=document.getElementById("modalLast").value;
+    let venue=document.getElementById("modalVenue").value;
+    if(!category || !start || !last || !venue){ alert("Please fill all fields"); return; }
+    let stored=JSON.parse(localStorage.getItem(currentCategory))||[];
+    stored.push({category:category,lastDate:last,venue:venue,startDate:start});
+    localStorage.setItem(currentCategory,JSON.stringify(stored));
+    displayActivities(currentCategory); // refresh grid
+    closeModal();
+}
+
+// Close modal if clicked outside
+window.onclick = function(event){
+    let modal = document.getElementById("addModal");
+    if(event.target == modal) closeModal();
+}
+
+// Display activities
+function displayActivities(cat){
+    let list = document.getElementById(cat+"List");
+    list.innerHTML="";
+    let stored = JSON.parse(localStorage.getItem(cat)) || [];
+    let combined = [...stored, ...examples[cat]];
+    combined.forEach(a=>{
+        list.innerHTML += `<div class="card">
+            <div class="detail"><b>Category:</b> ${a.category}</div>
+            <div class="detail"><b>Last Date:</b> ${a.lastDate}</div>
+            <div class="detail"><b>Venue:</b> ${a.venue}</div>
+            <div class="detail"><b>Start Date:</b> ${a.startDate}</div>
+        </div>`;
+    });
+}
+
+["sports","clubs","events"].forEach(displayActivities);
+</script>
+
+</body>
+</html>

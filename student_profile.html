@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Profile</title>
+<style>
+*{ box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; transition:0.2s; }
+body{
+    margin:0; padding:30px;
+    background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url('https://images.unsplash.com/photo-1496317899792-9d7dbcd928a1?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color:white;
+}
+h1,h2{text-align:center; text-shadow:2px 2px 6px rgba(0,0,0,0.6);}
+.profile-container{ max-width:700px; margin:auto; background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); border-radius:20px; padding:25px; }
+.detail b{ color:#ffcc00; }
+.card{ background: rgba(0,0,0,0.35); padding:15px; margin-bottom:12px; border-radius:15px; font-size:14px; transition:0.2s; }
+.card:hover{ transform: scale(1.03); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+.back-btn, .logout{ display:block; margin:20px auto; padding:12px 25px; background: linear-gradient(45deg,#2196f3,#21cbf3); border:none; border-radius:25px; color:white; cursor:pointer; font-size:16px; transition:0.2s;}
+.back-btn:hover, .logout:hover{ transform: scale(1.05);}
+</style>
+</head>
+<body>
+
+<h1>Student Profile - XYZ</h1>
+<div class="profile-container">
+    <h2>Personal Information</h2>
+    <div class="detail"><b>Name:</b> XYZ</div>
+    <div class="detail"><b>ID:</b> STU12345</div>
+    <div class="detail"><b>Email:</b> xyz@student.com</div>
+
+    <h2>My Registered Activities</h2>
+    <div id="myRegistrations"></div>
+</div>
+
+<button class="back-btn" onclick="window.location.href='student.html'">← Back to Dashboard</button>
+<button class="logout" onclick="window.location.href='index.html'">Logout</button>
+
+<script>
+// Show student registrations
+function showRegistrations(){
+    let div = document.getElementById("myRegistrations");
+    let regs = JSON.parse(localStorage.getItem("registrations")) || [];
+    if(regs.length===0){ div.innerHTML="<p>No registrations yet.</p>"; return; }
+    div.innerHTML="";
+    regs.forEach((r,i)=>{
+        div.innerHTML+=`<div class="card">
+            <div><b>Type:</b> ${r.type}</div>
+            <div><b>Category:</b> ${r.category}</div>
+            <div><b>Venue:</b> ${r.venue}</div>
+            <div><b>Start Date:</b> ${r.startDate}</div>
+            <button onclick="alert('To remove a registration, please contact the admin.')" style="margin-top:5px; padding:6px 12px; border-radius:15px; border:none; cursor:pointer; background:linear-gradient(45deg,#ff9800,#ff5722); color:white;">Remove</button>
+        </div>`;
+    });
+}
+
+showRegistrations();
+</script>
+
+</body>
+</html>

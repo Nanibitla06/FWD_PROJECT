@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Dashboard</title>
+<style>
+*{ box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; transition:0.2s; }
+body{
+    margin:0; padding:30px;
+    background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color:white;
+}
+h1,h2{text-align:center; text-shadow:2px 2px 6px rgba(0,0,0,0.6);}
+.grid-container{ display:grid; grid-template-columns: repeat(3,1fr); gap:25px; margin-top:30px; }
+.grid{ background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); border-radius:20px; padding:20px; }
+.card{ background: rgba(0,0,0,0.35); padding:15px; margin-bottom:12px; border-radius:15px; font-size:14px; transition:0.2s; }
+.card:hover{ transform: scale(1.03); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+.detail b{ color:#ffcc00; }
+.register-btn{ background: linear-gradient(45deg,#4caf50,#8bc34a); margin-top:10px; border:none; border-radius:25px; padding:8px 15px; cursor:pointer; color:white; font-weight:bold; }
+.register-btn:hover{ transform: scale(1.05); filter: brightness(1.1);}
+.info-btn{ background: linear-gradient(45deg,#ff9800,#ff5722); margin-top:10px; border:none; border-radius:25px; padding:8px 15px; cursor:pointer; color:white; font-weight:bold; }
+.profile-btn, .back-btn{ display:block; margin:20px auto; padding:12px 25px; background: linear-gradient(45deg,#2196f3,#21cbf3); border:none; border-radius:25px; color:white; cursor:pointer; font-size:16px; transition:0.2s;}
+.profile-btn:hover, .back-btn:hover{ transform: scale(1.05);}
+.logout{ display:block; margin:30px auto; padding:10px 25px; background: linear-gradient(45deg,#ff9800,#ff5722); border:none; border-radius:25px; color:white; cursor:pointer; }
+.section{ margin-top:40px; }
+</style>
+</head>
+<body>
+
+<h1>Student Dashboard - XYZ</h1>
+<button class="profile-btn" onclick="window.location.href='student_profile.html'">View My Profile</button>
+
+<div class="section">
+<h2>Available Activities</h2>
+<div class="grid-container">
+    <div class="grid">
+        <h2>🏅 Sports</h2>
+        <div id="sportsList"></div>
+    </div>
+    <div class="grid">
+        <h2>🎭 Clubs</h2>
+        <div id="clubsList"></div>
+    </div>
+    <div class="grid">
+        <h2>📅 Events</h2>
+        <div id="eventsList"></div>
+    </div>
+</div>
+</div>
+
+<div class="section">
+<h2>My Registrations</h2>
+<div id="myRegistrations"></div>
+</div>
+
+<button class="logout" onclick="window.location.href='index.html'">Logout</button>
+
+<script>
+// Pre-added activities
+const preAdded = {
+    sports:[{category:"Basketball", lastDate:"2025-02-20", venue:"Gym Hall", startDate:"2025-02-25"}],
+    clubs:[{category:"Drama Club", lastDate:"2025-03-01", venue:"Seminar Hall", startDate:"2025-03-05"}],
+    events:[{category:"Science Fair", lastDate:"2025-03-10", venue:"Auditorium", startDate:"2025-03-15"}]
+};
+
+// Example activities
+const examples = {
+    sports:[{category:"Football", lastDate:"2025-02-10", venue:"Main Playground", startDate:"2025-02-15"}],
+    clubs:[{category:"Robotics Club", lastDate:"2025-02-12", venue:"Seminar Hall", startDate:"2025-02-18"}],
+    events:[{category:"Annual Fest", lastDate:"2025-03-01", venue:"Auditorium", startDate:"2025-03-05"}]
+};
+
+// Initialize localStorage
+["sports","clubs","events"].forEach(cat=>{
+    let stored = JSON.parse(localStorage.getItem(cat)) || [];
+    preAdded[cat].forEach(item=>{
+        let exists = stored.some(s=>s.category===item.category && s.venue===item.venue);
+        if(!exists) stored.push(item);
+    });
+    localStorage.setItem(cat, JSON.stringify(stored));
+});
+if(!localStorage.getItem("registrations")) localStorage.setItem("registrations", JSON.stringify([]));
+
+// Display activities
+function displayActivities(cat){
+    let list = document.getElementById(cat+"List");
+    list.innerHTML="";
+    let stored = JSON.parse(localStorage.getItem(cat)) || [];
+    let combined = [...stored, ...examples[cat]];
+    combined.forEach(a=>{
+        list.innerHTML += `<div class="card">
+            <div class="detail"><b>Category:</b> ${a.category}</div>
+            <div class="detail"><b>Last Date:</b> ${a.lastDate}</div>
+            <div class="detail"><b>Venue:</b> ${a.venue}</div>
+            <div class="detail"><b>Start Date:</b> ${a.startDate}</div>
+            <button class="register-btn" onclick='register(${JSON.stringify(a)},"${cat}")'>Register</button>
+        </div>`;
+    });
+}
+
+// Register for activity
+function register(activity,cat){
+    let regs = JSON.parse(localStorage.getItem("registrations")) || [];
+    let exists = regs.some(r=>r.category===activity.category && r.venue===activity.venue && r.startDate===activity.startDate);
+    if(exists){ alert("Already registered!"); return; }
+    regs.push({...activity,type:cat});
+    localStorage.setItem("registrations",JSON.stringify(regs));
+    showRegistrations();
+}
+
+// Show student registrations
+function showRegistrations(){
+    let div = document.getElementById("myRegistrations");
+    let regs = JSON.parse(localStorage.getItem("registrations")) || [];
+    if(regs.length===0){ div.innerHTML="<p>No registrations yet.</p>"; return; }
+    div.innerHTML="";
+    regs.forEach((r,i)=>{
+        div.innerHTML=`<div class="card">
+            <div><b>Type:</b> ${r.type}</div>
+            <div><b>Category:</b> ${r.category}</div>
+            <div><b>Venue:</b> ${r.venue}</div>
+            <div><b>Start Date:</b> ${r.startDate}</div>
+            <button class="info-btn" onclick="alert('To remove a registration, please contact the admin.')">Remove</button>
+        </div>` + div.innerHTML;
+    });
+}
+
+// Initial display
+["sports","clubs","events"].forEach(displayActivities);
+showRegistrations();
+</script>
+
+</body>
+</html>

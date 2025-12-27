@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Registered Students</title>
+<style>
+*{ box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; transition:0.2s; }
+body{
+    margin:0; padding:30px;
+    background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url('https://images.unsplash.com/photo-1556012018-9a66a3b45aa6?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color:white;
+}
+h1,h2{text-align:center; text-shadow:2px 2px 6px rgba(0,0,0,0.6);}
+.grid-container{ display:grid; grid-template-columns: 1fr; gap:20px; max-width:800px; margin:30px auto; }
+.card{ background: rgba(0,0,0,0.35); padding:15px; border-radius:15px; font-size:14px; transition:0.2s; }
+.card:hover{ transform: scale(1.03); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+.detail b{ color:#ffcc00; }
+.remove-btn{ background: linear-gradient(45deg,#f44336,#e91e63); border:none; border-radius:25px; padding:8px 15px; cursor:pointer; color:white; font-weight:bold; margin-top:8px; }
+.remove-btn:hover{ transform: scale(1.05); }
+.back-btn, .logout{ display:block; margin:20px auto; padding:12px 25px; background: linear-gradient(45deg,#2196f3,#21cbf3); border:none; border-radius:25px; color:white; cursor:pointer; font-size:16px; transition:0.2s;}
+.back-btn:hover, .logout:hover{ transform: scale(1.05);}
+</style>
+</head>
+<body>
+
+<h1>Registered Students</h1>
+<div class="grid-container" id="studentsList"></div>
+
+<button class="back-btn" onclick="window.location.href='admin.html'">← Back to Dashboard</button>
+<button class="logout" onclick="window.location.href='index.html'">Logout</button>
+
+<script>
+// Simulated registrations data from localStorage
+let regs = JSON.parse(localStorage.getItem("registrations")) || [];
+
+// Display all registrations
+function showRegisteredStudents(){
+    let div = document.getElementById("studentsList");
+    if(regs.length===0){ div.innerHTML="<p style='text-align:center;'>No student registrations yet.</p>"; return; }
+    div.innerHTML="";
+    regs.forEach((r,i)=>{
+        div.innerHTML+=`<div class="card">
+            <div><b>Student:</b> XYZ</div>
+            <div><b>Type:</b> ${r.type}</div>
+            <div><b>Category:</b> ${r.category}</div>
+            <div><b>Venue:</b> ${r.venue}</div>
+            <div><b>Start Date:</b> ${r.startDate}</div>
+            <button class="remove-btn" onclick="removeStudent(${i})">Remove</button>
+        </div>`;
+    });
+}
+
+// Remove a student registration
+function removeStudent(index){
+    if(confirm("Are you sure you want to remove this registration?")){
+        regs.splice(index,1);
+        localStorage.setItem("registrations", JSON.stringify(regs));
+        showRegisteredStudents();
+    }
+}
+
+showRegisteredStudents();
+</script>
+
+</body>
+</html>
